@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Search Product</title>
+  <style>
+    body { font-family: sans-serif; text-align: center; margin-top: 100px; }
+    input, button { padding: 8px; font-size: 16px; margin: 5px; }
+  </style>
+</head>
+<body>
+  <h2>Search for a Product 🛒</h2>
+  <input id="itemNumber" type="text" placeholder="Enter SKU or Product ID">
+  <button onclick="searchProduct()">Search</button>
+  <p id="status"></p>
+  <a href="/static/compare.html">🧾 Compare Products</a>
+
+  <script>
+    async function searchProduct() {
+      const itemNumber = document.getElementById("itemNumber").value.trim();
+      if (!itemNumber) return alert("Please enter a SKU or Product ID.");
+
+      document.getElementById("status").innerText = "Fetching outfit data...";
+
+      const res = await fetch(`/get_outfits?item_number=${encodeURIComponent(itemNumber)}`);
+      const data = await res.json();
+
+      if (data.error) {
+        document.getElementById("status").innerText = data.error;
+      } else {
+        // Save first product for single product page
+        localStorage.setItem("productData", JSON.stringify(data[0]));
+        // Save all products for comparison page
+        localStorage.setItem("compareData", JSON.stringify(data));
+        window.location.href = "/static/product.html";
+      }
+    }
+  </script>
+</body>
+</html>

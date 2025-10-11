@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Product Details</title>
+  <style>
+    body { font-family: sans-serif; padding: 40px; max-width: 800px; margin: auto; }
+    img { width: 300px; border-radius: 8px; }
+    .price { color: green; font-size: 20px; }
+  </style>
+</head>
+<body>
+  <h2>Product Details</h2>
+  <div id="product"></div>
+  <a href="/static/search.html">🔙 Back to Search</a>
+
+  <script>
+    const data = JSON.parse(localStorage.getItem("productData"));
+    if (!data) {
+      document.getElementById("product").innerHTML = "<p>No product data found.</p>";
+    } else {
+      document.getElementById("product").innerHTML = `
+        <img src="${data.image_url}" alt="${data.name}"><br><br>
+        <strong>${data.name}</strong><br>
+        <p>Price: ${data.price}</p>
+        <p><a href="${data.product_url}" target="_blank">View on J.Crew site</a></p>
+      `;
+    }
+  </script>
+</body>
+</html>
