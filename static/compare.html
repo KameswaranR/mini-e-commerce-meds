@@ -3,43 +3,69 @@
 <head>
   <meta charset="UTF-8">
   <title>Compare Products</title>
-  <style>
-    body { font-family: Arial, sans-serif; padding: 20px; background: #f9f9f9; }
-    h2 { text-align: center; }
-    table { border-collapse: collapse; width: 100%; margin-top: 20px; background: white; }
-    th, td { border: 1px solid #ddd; padding: 10px; text-align: left; vertical-align: top; }
-    th { background: #0078d4; color: white; }
-    img { width: 150px; border-radius: 8px; }
-    .back { display: block; margin-top: 20px; }
-  </style>
+  <link rel="stylesheet" href="/static/common.css">
+  <link rel="stylesheet" href="/static/compare.css">
 </head>
 <body>
-  <h2>Compare Products 🧾</h2>
-  <div id="comparison"></div>
-  <a class="back" href="/static/search.html">🔙 Back to Search</a>
+  <h2>Compare Products</h2>
+  <div id="compareTableContainer"></div>
+  <button onclick="window.location.href='/static/search.html'">🔙 Back to Search</button>
 
   <script>
-    const products = JSON.parse(localStorage.getItem("compareData")) || [];
-    if (products.length === 0) {
-      document.getElementById("comparison").innerHTML = "<p>No products to compare.</p>";
-    } else {
-      const features = ["name", "price", "image_url", "product_url"];
-      let tableHTML = "<table><tr><th>Feature</th>";
-      products.forEach((p, i) => tableHTML += `<th>Product ${i+1}</th>`);
-      tableHTML += "</tr>";
+    const container = document.getElementById("compareTableContainer");
+    const compareData = JSON.parse(localStorage.getItem("compareData"));
 
-      features.forEach(f => {
-        tableHTML += `<tr><td>${f.replace("_", " ").toUpperCase()}</td>`;
-        products.forEach(p => {
-          if (f === "image_url") tableHTML += `<td><img src="${p[f]}" alt="${p.name}"></td>`;
-          else if (f === "product_url") tableHTML += `<td><a href="${p[f]}" target="_blank">View Product</a></td>`;
-          else tableHTML += `<td>${p[f]}</td>`;
+    if (!compareData || compareData.length === 0) {
+      container.innerHTML = "<p>No products to compare.</p>";
+      console.log("No compareData found in localStorage");
+    } else {
+      console.log("Compare Data Loaded:", compareData);
+      const table = document.createElement("table");
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th>Image</th>
+            <th>Title</th>
+            <th>Brand</th>
+            <th>Type</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Rating</th>
+            <th>Availability</th>
+            <th>Size</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      `;
+      const tbody = table.querySelector("tbody");
+
+      compareData.forEach(product => {
+        if (!product) return;  // skip undefined
+        const tr = document.createElement("tr");
+
+        tr.innerHTML = `
+          <td><img src="${product.images.main}" alt="${product.title}" class="compare-img"></td>
+          <td>${product.title}</td>
+          <td>${product.brand}</td>
+          <td>${product.productType}</td>
+          <td>${product.category}</td>
+          <td>${product.price.sale || product.price.regular}</td>
+          <td>${product.rating.score || "N/A"} (${product.rating.count || 0} reviews)</td>
+          <td>${product.availability.inStock ? "In stock" : "Out of stock"}</td>
+          <td>${product.size || "N/A"}</td>
+        `;
+
+        tr.style.cursor = "pointer"; // show it's clickable
+
+        tr.addEventListener("click", () => {
+          localStorage.setItem("productData", JSON.stringify(product));
+          window.location.href = "/static/product.html";
         });
-        tableHTML += "</tr>";
+
+        tbody.appendChild(tr);
       });
 
-      tableHTML += "</table>";
-      document.getElementById("comparison").innerHTML = tableHTML;
+      container.appendChild(table);
     }
   </script>
 </body>

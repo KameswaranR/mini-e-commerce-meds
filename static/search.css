@@ -1,0 +1,59 @@
+/* ============================= */
+/* Search Page Styles */
+body {
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(to right, #74ebd5, #ACB6E5);
+  color: #333;
+  text-align: center;
+  padding: 50px;
+}
+
+h2 {
+  font-size: 32px;
+  margin-bottom: 30px;
+  color: #2c3e50;
+}
+
+input[type="text"] {
+  padding: 12px 20px;
+  font-size: 18px;
+  border-radius: 8px;
+  border: none;
+  width: 300px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  margin-bottom: 15px;
+}
+
+button {
+  padding: 12px 25px;
+  font-size: 18px;
+  border: none;
+  border-radius: 8px;
+  background: #ff6b6b;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+  transition: 0.2s;
+  margin: 5px;
+}
+
+button:hover {
+  background: #ee5253;
+}
+
+#status {
+  margin-top: 15px;
+  font-weight: bold;
+  color: #e74c3c;
+}
+
+a {
+  display: inline-block;
+  margin-top: 25px;
+  font-size: 18px;
+  color: #1e90ff;
+  text-decoration: none;
+}
+a:hover {
+  text-decoration: underline;
+}

@@ -3,27 +3,31 @@
 <head>
   <meta charset="UTF-8">
   <title>Product Details</title>
-  <style>
-    body { font-family: sans-serif; padding: 40px; max-width: 800px; margin: auto; }
-    img { width: 300px; border-radius: 8px; }
-    .price { color: green; font-size: 20px; }
-  </style>
+  <link rel="stylesheet" href="/static/common.css">
+  <link rel="stylesheet" href="/static/product.css">
 </head>
 <body>
   <h2>Product Details</h2>
   <div id="product"></div>
-  <a href="/static/search.html">🔙 Back to Search</a>
+  <button onclick="window.location.href='/static/search.html'">🔙 Back to Search</button>
 
   <script>
     const data = JSON.parse(localStorage.getItem("productData"));
+    const productDiv = document.getElementById("product");
+
     if (!data) {
-      document.getElementById("product").innerHTML = "<p>No product data found.</p>";
+      productDiv.innerHTML = "<p>No product data found.</p>";
     } else {
-      document.getElementById("product").innerHTML = `
-        <img src="${data.image_url}" alt="${data.name}"><br><br>
-        <strong>${data.name}</strong><br>
-        <p>Price: ${data.price}</p>
-        <p><a href="${data.product_url}" target="_blank">View on J.Crew site</a></p>
+      productDiv.innerHTML = `
+        <img src="${data.images.main}" alt="${data.title}"><br><br>
+        <strong>${data.title}</strong> by ${data.brand}<br>
+        <p>Type: ${data.productType}</p>
+        <p>Category: ${data.category}</p>
+        <p class="price">Price: ${data.price.sale || data.price.regular}</p>
+        <p class="rating">Rating: ${data.rating.score || "N/A"} (${data.rating.count || 0} reviews)</p>
+        <p>Availability: ${data.availability.inStock ? "In stock" : "Out of stock"}</p>
+        <p>Size: ${data.size || "N/A"}</p>
+        <p>Description: ${data.description || "N/A"}</p>
       `;
     }
   </script>

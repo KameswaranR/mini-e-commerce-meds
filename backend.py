@@ -7,39 +7,97 @@ app = FastAPI()
 
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
-STYLITICS_API_URL = "https://widget-api.stylitics.com/api/outfits"
+WALGREENS_API_URL = "https://www.walgreens.com/productapi/v1/products"
+
 
 @app.get("/", response_class=HTMLResponse)
 def home():
     return '<a href="/static/search.html">🛍 Go to Search Page</a>'
 
-@app.get("/get_outfits")
-def get_outfits(item_number: str = Query(..., description="Product SKU or ID")):
-    """Fetch top 3 outfit recommendations from Stylitics API"""
-    params = {
-        "username": "jcrewfactory",
-        "item_number": item_number,
-        "max": 3,
-        "total": 3,
-        "return_object": "true"
-    }
 
-    try:
-        response = requests.get(STYLITICS_API_URL, params=params)
-        if response.status_code != 200:
-            return JSONResponse({"error": "Failed to fetch outfit recommendations"}, status_code=500)
+from fastapi import FastAPI, Query
+from fastapi.responses import JSONResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
+import requests
 
-        data = response.json()
+app = FastAPI()
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
-        # Flatten products in outfits into a list for easier frontend display
-        products = []
-        for outfit in data.get("outfits", []):
-            products.extend(outfit.get("items", []))
+WALGREENS_API_URL = "https://www.walgreens.com/productapi/v1/products"
 
-        if not products:
-            return JSONResponse({"error": "No products found"}, status_code=404)
+@app.get("/", response_class=HTMLResponse)
+def home():
+    return '<a href="/static/search.html">🛍 Go to Search Page</a>'
 
-        return JSONResponse(products)
+@app.get("/get_products")
+def get_products(
+    sku_ids: list[str] = Query(..., description="One or more Walgreens SKU IDs")
+):
+    """
+    Fetch Walgreens product details using ONLY skuId.
+    Returns rating, price, inventory, images, size, description, etc.
+    """
+    results = []
 
-    except Exception as e:
-        return JSONResponse({"error": str(e)}, status_code=500)
+    for sku_id in sku_ids:
+        try:
+            response = requests.get(WALGREENS_API_URL, params={"skuId": sku_id}, timeout=10)
+            response.raise_for_status()
+            data = response.json()
+
+            product_info = data.get("productInfo", {})
+            price_info = data.get("priceInfo", {})
+            inventory = data.get("inventory", {})
+            prod_details = data.get("prodDetails", {})
+
+            # Extract rating
+            rating = None
+            review_count = None
+            for section in prod_details.get("section", []):
+                if "reviews" in section:
+                    rating = section["reviews"].get("overallRating")
+                    review_count = section["reviews"].get("reviewCount")
+                    break  # Take first reviews section
+
+            # Extract description
+            description = None
+            for section in prod_details.get("section", []):
+                if "description" in section:
+                    description = section["description"].get("quickView")
+                    break
+
+            results.append({
+                "skuId": sku_id,
+                "title": product_info.get("title"),
+                "brand": product_info.get("brandName"),
+                "productType": product_info.get("productType"),
+                "category": product_info.get("tier3Category"),
+                "price": {
+                    "regular": price_info.get("regularPrice"),
+                    "sale": price_info.get("salePrice"),
+                    "savings": price_info.get("savings"),
+                },
+                "rating": {
+                    "score": rating,
+                    "count": review_count,
+                },
+                "availability": {
+                    "inStock": inventory.get("addToCartEnable"),
+                    "shipAvailable": inventory.get("shipAvailable"),
+                    "pickupAvailable": inventory.get("pickupAvailable"),
+                },
+                "images": {
+                    "main": product_info.get("productImageUrl"),
+                    "zoom": product_info.get("zoomImageUrl"),
+                },
+                "size": product_info.get("sizeCount"),
+                "description": description,
+            })
+
+        except Exception as e:
+            continue  # Skip SKUs that fail
+
+    if not results:
+        return JSONResponse({"error": "No products found"}, status_code=404)
+
+    return results

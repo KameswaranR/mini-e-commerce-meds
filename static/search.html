@@ -2,37 +2,51 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Search Product</title>
-  <style>
-    body { font-family: sans-serif; text-align: center; margin-top: 100px; }
-    input, button { padding: 8px; font-size: 16px; margin: 5px; }
-  </style>
+  <title>Search Products</title>
+  <link rel="stylesheet" href="/static/common.css">
+  <link rel="stylesheet" href="/static/search.css">
 </head>
 <body>
-  <h2>Search for a Product 🛒</h2>
-  <input id="itemNumber" type="text" placeholder="Enter SKU or Product ID">
-  <button onclick="searchProduct()">Search</button>
+  <h2>Search for Products 🛒</h2>
+
+  <input id="skuIds" type="text" placeholder="Enter SKUs comma-separated (e.g. sku301852,sku12345)">
+  <br>
+  <button onclick="searchProducts()">Search</button>
+
   <p id="status"></p>
-  <a href="/static/compare.html">🧾 Compare Products</a>
+  <button onclick="window.location.href='/static/compare.html'">🧾 Compare Products</button>
+
 
   <script>
-    async function searchProduct() {
-      const itemNumber = document.getElementById("itemNumber").value.trim();
-      if (!itemNumber) return alert("Please enter a SKU or Product ID.");
+    async function searchProducts() {
+      const input = document.getElementById("skuIds").value.trim();
+      if (!input) return alert("Please enter at least one SKU ID.");
 
-      document.getElementById("status").innerText = "Fetching outfit data...";
+      const skuList = input.split(",").map(s => s.trim()).filter(Boolean);
+      if (skuList.length === 0) return alert("No valid SKU IDs.");
 
-      const res = await fetch(`/get_outfits?item_number=${encodeURIComponent(itemNumber)}`);
-      const data = await res.json();
+      document.getElementById("status").innerText = "Fetching product data...";
 
-      if (data.error) {
-        document.getElementById("status").innerText = data.error;
-      } else {
-        // Save first product for single product page
+      try {
+        const query = skuList.map(s => `sku_ids=${encodeURIComponent(s)}`).join("&");
+        const res = await fetch(`/get_products?${query}`);
+        const data = await res.json();
+
+        if (!res.ok || data.error) {
+          document.getElementById("status").innerText = data.error || "Failed to fetch products.";
+          return;
+        }
+
+        // Save first product for product page
         localStorage.setItem("productData", JSON.stringify(data[0]));
-        // Save all products for comparison page
+        // Save all products for compare page
         localStorage.setItem("compareData", JSON.stringify(data));
+
         window.location.href = "/static/product.html";
+
+      } catch (err) {
+        document.getElementById("status").innerText = "Error fetching products.";
+        console.error(err);
       }
     }
   </script>
